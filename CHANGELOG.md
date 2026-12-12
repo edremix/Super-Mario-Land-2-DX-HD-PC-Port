@@ -1,5 +1,21 @@
 # Changes through Release 2.3
 
+## 2.4.0 (unreleased) — Achievements
+
+- Recomp Achievements SDK with a read-only GB/CGB memory bridge and independently authored draft event lists.
+- Optional RetroAchievements sign-in, original supported DX sets in Casual mode, achievement list and notifications.
+- Completed-frame ticking, paused network polling, sticky cheat/debug hold, Casual marking for rewind/import/fast-forward, and checkpointed partial rule progress.
+- Windows controls and a native Android achievement dialog/HTTPS bridge; account folders excluded from save/cloud backups.
+- Both real games triggered their first own coin achievement in headless input-driven tests. Real-account/device and full-playthrough tests remain outstanding.
+
+## 2.3.2 (unreleased) — RecompLauncher portable integration
+
+- ROM-free Windows x64 portable ZIP with a top-level recomplauncher.json.
+- Optional --game, --data-dir and windowless --prepare launcher modes; exact SHA-256 validation, atomic ROM import and cancellation recovery.
+- RecompLauncher settings for window mode, aspect and menu language; declared save/checkpoint backup paths and logs.
+- Under RecompLauncher all data lives in recompdata; existing standalone user data is not automatically copied. Use the existing save import/export UI to transfer progress.
+- Gameplay, graphics, save formats and launching without the new options are unchanged.
+
 ## 2.3
 
 Added the visible Save games section, system file pickers, checkpoint export/import, automatic recovery backups and Android backup export. Land 2 also supports battery .sav export/import and an in-process reboot after import. Load operations validate input before replacing live state; backup failure cancels import. Existing data locations, Android package IDs and signing identity are preserved.
