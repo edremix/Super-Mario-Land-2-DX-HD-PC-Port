@@ -10,7 +10,15 @@ SHA-256: 1dd604a91b9ee99ef381cc795da3ae28c72d04ba9de78b355df829e56ce49c46
 
 Provide your own matching DX ROM. A different region, revision or patch is rejected because the generated executable requires this exact input. This project does not download or patch a ROM for you.
 
-## Install
+## Current Windows 2.4.2 portable release
+
+1. Download `Super-Mario-Land-2-DX-HD-PC-Port-2.4.2-Windows-x64-Portable.zip` from [v2.4.2](https://github.com/edremix/Super-Mario-Land-2-DX-HD-PC-Port/releases/tag/v2.4.2) and verify `SHA256SUMS-Release-2.4.2.txt`.
+2. Extract into a fresh writable folder, keep DLLs together and run `Launch.exe`. Select your own exact matching DX ROM, or use [RecompLauncher Easy Setup](../RECOMPLAUNCHER.md).
+3. Back up your game data before switching from the historical installer. Do not mix launcher-managed and standalone data without a deliberate backup/restore.
+
+The same release contains the Android ARM64 app 2.4.1. Install over a compatible existing app and import your own matching ROM at first start. The earlier Android guide and exact ROM hashes are linked from the [README](../README.md).
+
+## Historical standalone installer (2.3)
 
 1. Download `Super-Mario-Land-2-DX-2.3-ROM-Free.zip` from Release 2.3 and extract it, or download the direct `Windows-Without-ROM.exe` installer.
 2. Run the installer. On the Select DX ROM page, browse to the matching file. Setup validates its SHA-256 and copies it as `game.gbc`; your source file is not moved or modified.
