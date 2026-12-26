@@ -1,0 +1,8 @@
+# Dispatch target reported twice in issue #2 on Windows v2.4.2.
+# Merge this seed with the existing per-game dispatch-miss manifest, or add
+# --add-entry-point 0x29:6642 to the existing SML2_DX regeneration command.
+# This records an observed dispatch attempt, not a confirmed gameplay fix.
+[[miss]]
+bank = 41  # hexadecimal 0x29 in Game.log
+addr = 0x6642
+hits = 2
