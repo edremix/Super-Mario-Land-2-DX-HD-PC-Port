@@ -1,6 +1,6 @@
 # SML2 DX: level-entry static dispatch candidate (issue #2)
 
-**Status: source-level cause confirmed in the published 2.4.1 ROM-free source snapshot; candidate regeneration input and checks tested, but the corrected Windows game has not yet been built or played.** The 2.4.2 portable binary's exact generator input is not independently established.
+**Status: the save-slot and level-transition crashes are fixed in the rebuilt Windows candidate. All five observed bank/address targets are present in generated native dispatch code, and the packaged executable hash matches the verified rebuild. The user confirms gameplay continues beyond the first level, Tree and Pumpkin levels run, and save states save and load. An existing-save import was not tested because the provided save folder was unavailable.** The 2.4.2 portable binary's exact generator input is not independently established.
 
 Two Windows reports reach `[STATIC] dispatch fallback at 029:6642` when entering a level. The number `029` is hexadecimal, so the bank is **41 decimal**, not 29 decimal. The launcher intentionally sets `GBRECOMP_STRICT_STATIC=1`; the runtime exits rather than silently interpreting untranslated code. Leave strict-static enforcement enabled.
 
@@ -31,3 +31,9 @@ python tests/test_static_dispatch.py -v
 ```
 
 The optional integration regression compiles an original synthetic test image with a three-byte instruction and an overlapping alternate entry, first unseeded, then with the manual entry argument and with a dispatch-miss manifest. It verifies that the target is actually present in the generated bank switch, the original entry is retained, and other-bank matches do not pass the checker. It does not contain game code, assets, or a copied game ROM. The tests passed with the recompiler built from Eddie's official 2.4.1 source archive on Linux. No Windows gameplay test or real-ROM generation was performed here; do not mark issue #2 resolved until step 5 succeeds.
+
+## Verified Windows candidate
+
+The prior `dispatch_misses` path resolved against the branch folder and omitted the full SML2 DX manifest. The corrected local regeneration points to the existing complete manifest. Exact native dispatch cases were verified for `001:4672`, `002:4000`, `00F:682D`, `00F:6B8B`, and `029:6642`. The fresh `SML2_DX.exe` SHA-256 is `FC5E18A17975FAF295127EC0F887AFA94B8E19AB9F6FB112C4AAE5445EB2E16C`.
+
+The packaged candidate launched with the user's matching local ROM and reached gameplay. User testing confirms continued play after the first level, Tree and Pumpkin gameplay, and successful save-state save/load. A clean ROM-free package was prepared with no `.gb`, `.gbc`, `.sav`, `.srm`, `.state`, or `Game.log` files and with the local `rom.cfg` omitted. No ROM or save data was uploaded. Existing-save import remains unverified because the referenced save folder was unavailable.
