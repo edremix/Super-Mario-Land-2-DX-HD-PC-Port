@@ -27,6 +27,6 @@ These are historical binaries; the new source branch is not their build commit. 
 
 | Existing release | Asset | SHA-256 | Source relationship |
 | --- | --- | --- | --- |
-| [`v2.4.3`](https://github.com/edremix/Super-Mario-Land-2-DX-HD-PC-Port/releases/tag/v2.4.3) | `Super-Mario-Land-2-DX-HD-PC-Port-2.4.3-Windows-x64-Portable.zip` | `4af971a6293f68f8e4b0467cac915216c4b3655376596b5bfd90caf8233c4b89` | Historical binary; not rebuilt from this source branch. |
+| [`v2.4.3`](https://github.com/edremix/Super-Mario-Land-2-DX-HD-PC-Port/releases/tag/v2.4.3) | `Super-Mario-Land-2-DX-HD-PC-Port-2.4.3-Windows-x64-Portable-static-fix-release.zip` | `4af971a6293f68f8e4b0467cac915216c4b3655376596b5bfd90caf8233c4b89` | Historical binary; not rebuilt from this source branch. |
 | [`v2.4.3`](https://github.com/edremix/Super-Mario-Land-2-DX-HD-PC-Port/releases/tag/v2.4.3) | `Super-Mario-Land-2-DX-HD-PC-Port-2.4.1-Android-arm64-ROM-free.apk` | `8f21a23276e671ab547b76891041e504a5f6bdf9dad98c6c3170072083cb7fab` | Historical binary; not rebuilt from this source branch. |
 
