@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 #!/usr/bin/env python3
 """Run parser tests, and optionally the real recompiler on synthetic code.
 
@@ -67,7 +68,7 @@ class StaticDispatchTests(unittest.TestCase):
 
     def test_reported_target_manifest(self):
         path = pathlib.Path(__file__).resolve().parents[1] / "tools/sml2-dx-dispatch-misses.toml"
-        self.assertEqual(load_targets(path), {(0x29, 0x6642)})
+        self.assertEqual(load_targets(path), {(0x29, 0x6642), (0x0F, 0x682D), (0x01, 0x4672), (0x02, 0x4000), (0x0F, 0x6B8B)})
 
     @unittest.skipUnless(os.environ.get("GBRECOMP_TEST_BINARY"), "matching gbrecomp binary not supplied")
     def test_real_generator_handles_overlapping_manual_entry(self):
@@ -104,3 +105,4 @@ class StaticDispatchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
