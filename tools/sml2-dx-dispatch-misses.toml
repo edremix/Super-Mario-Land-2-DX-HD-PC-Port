@@ -34,3 +34,9 @@ bank = 15
 addr = 0x6B8B
 hits = 22
 
+
+# Runtime fallback after the Witch boss reported in v2.4.3.
+[[miss]]
+bank = 2
+addr = 0x5398
+hits = 1
