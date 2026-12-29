@@ -1,6 +1,17 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # SML2 DX: level-entry static dispatch candidate (issue #2)
 
-**Status: the save-slot and level-transition crashes are fixed in the rebuilt Windows candidate. All five observed bank/address targets are present in generated native dispatch code, and the packaged executable hash matches the verified rebuild. The user confirms gameplay continues beyond the first level, Tree and Pumpkin levels run, and save states save and load. An existing-save import was not tested because the provided save folder was unavailable.** The 2.4.2 portable binary's exact generator input is not independently established.
+**Status: the earlier save-slot and level-transition crash fixes remain covered by the rebuilt Windows candidate. Six observed bank/address targets, including the Witch-boss follow-up at `002:5398`, are present in generated native dispatch code, and the latest packaged executable matches the local rebuild. The user confirms that gameplay continues beyond the first level, Tree and Pumpkin levels run, and save states save and load. Existing-save import was not tested because the provided save folder was unavailable. The new post-Witch path is not yet gameplay-confirmed.** The 2.4.2 portable binary's exact generator input is not independently established.
+
+**Follow-up from the local 2.4.3 portable candidate:** `Game.log` recorded a second strict-static fallback at `00F:682D` after the earlier `029:6642` fix. The bank prefix is hexadecimal, so this is bank 15 decimal. The trace immediately before it reaches `JP HL` at fixed bank `00:191D`, confirming an indirect control transfer. In the exact private SML2 DX ROM used for local validation, bank `0x0F` at `0x682D` starts with `RET` (`C9`), a valid instruction boundary. Add this target as a separate SML2 DX entry point; do not redirect it to a same-address function in another bank. The combined manifest records both exact targets.
+
+**New report from v2.4.3 after the Witch boss:** the attached Windows `Game.log` ends with `[STATIC] dispatch fallback at 002:5398`, after the normal `JP HL` return path. Bank and address are both hexadecimal, so this is bank 2, address `0x5398`. The matching private ROM begins this bank/address with `RET` (`C9`), confirming an instruction boundary. This exact target is now in the SML2 DX manifest and was regenerated into a local Windows candidate. Static coverage and build checks pass, but post-boss gameplay has not yet been verified; do not call this report fixed or publish a release until it is.
+
+After adding `0x0F:0x682D`, the isolated packaged launch reported `001:4672` through the same fixed-bank `JP HL` trampoline. Bank `0x01` at that address also starts with `RET` (`C9`), so the combined manifest now contains this third observed target. Gameplay remains unvalidated until a fresh packaged run proceeds through the reported scene without strict-static fallback.
+
+With both returns dispatched, the packaged launch next reported `002:4000` through the fixed-bank trampoline. This target is the start of the switched bank and its first byte is `LD DE,d16` (`11`), so it is a valid instruction boundary. The combined manifest records all four exact observed targets; no unrelated bank mappings are reused.
+
+The next packaged run crashed immediately after choosing a save slot and logged `00F:6B8B`. The local matching ROM starts at this exact bank/address with `CALL 0x49B5` (`CD B5 49`), confirming a valid function entry. It already exists as `bank=15 addr=0x6B8B` in the complete local SML2 DX dispatch manifest at `work/configs/SML2_DX_dispatch.toml`. The prior debug configuration named `SML2_DX_dispatch.toml` relative to the branch directory, where that file did not exist; its generated bank cases therefore omitted bank 15. The corrected debug configuration points to `../configs/SML2_DX_dispatch.toml`, so regeneration includes the complete manifest along with the observed seeds.
 
 Two Windows reports reach `[STATIC] dispatch fallback at 029:6642` when entering a level. The number `029` is hexadecimal, so the bank is **41 decimal**, not 29 decimal. The launcher intentionally sets `GBRECOMP_STRICT_STATIC=1`; the runtime exits rather than silently interpreting untranslated code. Leave strict-static enforcement enabled.
 
@@ -30,19 +41,27 @@ $env:GBRECOMP_TEST_BINARY = 'C:\path\to\matching\gbrecomp.exe'
 python tests/test_static_dispatch.py -v
 ```
 
-The optional integration regression compiles an original synthetic test image with a three-byte instruction and an overlapping alternate entry, first unseeded, then with the manual entry argument and with a dispatch-miss manifest. It verifies that the target is actually present in the generated bank switch, the original entry is retained, and other-bank matches do not pass the checker. It does not contain game code, assets, or a copied game ROM. The tests passed with the recompiler built from Eddie's official 2.4.1 source archive on Linux. No Windows gameplay test or real-ROM generation was performed here; do not mark issue #2 resolved until step 5 succeeds.
+The optional integration regression compiles an original synthetic test image with a three-byte instruction and an overlapping alternate entry, first unseeded, then with the manual entry argument and with a dispatch-miss manifest. It verifies that the target is actually present in the generated bank switch, the original entry is retained, and other-bank matches do not pass the checker. It does not contain game code, assets, or a copied game ROM.
 
-## Verified Windows candidate
+## Latest local Windows candidate verification
 
-The prior `dispatch_misses` path resolved against the branch folder and omitted the full SML2 DX manifest. The corrected local regeneration points to the existing complete manifest. Exact native dispatch cases were verified for `001:4672`, `002:4000`, `00F:682D`, `00F:6B8B`, and `029:6642`. The fresh `SML2_DX.exe` SHA-256 is `FC5E18A17975FAF295127EC0F887AFA94B8E19AB9F6FB112C4AAE5445EB2E16C`.
-
-The packaged candidate launched with the user's matching local ROM and reached gameplay. User testing confirms continued play after the first level, Tree and Pumpkin gameplay, and successful save-state save/load. A clean ROM-free package was prepared with no `.gb`, `.gbc`, `.sav`, `.srm`, `.state`, or `Game.log` files and with the local `rom.cfg` omitted. No ROM or save data was uploaded. Existing-save import remains unverified because the referenced save folder was unavailable.
-
+- The prior test candidate `static-fix-test-4` was superseded: its configuration did not resolve the complete dispatch manifest, so its successful boot smoke test did not cover the later save-slot crash.
+- Regenerated the matching local SML2 DX source with all five observed exact entries. Source inspection confirms one native bank case for each target: `001:4672`, `002:4000`, `00F:682D`, `00F:6B8B`, and `029:6642`.
+- Rebuilt and packaged the Windows executable. The current isolated candidate's `SML2_DX.exe` SHA-256 is `FC5E18A17975FAF295127EC0F887AFA94B8E19AB9F6FB112C4AAE5445EB2E16C`, matching the fresh build output. The portable package contains no ROM or save files.
+- `Launch.exe --check` accepted the user's local matching ROM in a separate test data directory. No ROM or save was uploaded.
+- `python tests/test_static_dispatch.py -v` passed all five tests when the matching local `gbrecomp.exe` and its runtime DLL directory were supplied.
+- After the save-slot crash, the full dispatch manifest was resolved from the corrected config path and the regenerated output passed exact native-case checks for all five observed targets, including `00F:6B8B`.
+- The new isolated candidate `release-candidate/Super-Mario-Land-2-DX-HD-PC-Port-2.4.3-Windows-x64-Portable-static-fix-test-5` contains the rebuilt EXE. Its SHA-256 matches `build-v5/SML2_DX.exe` (`FC5E18A17975FAF295127EC0F887AFA94B8E19AB9F6FB112C4AAE5445EB2E16C`). The package scan found no `.gb`, `.gbc`, `.sav`, `.srm`, or `.state` files.
+- Launched that candidate through its packaged `Launch.exe` with the local matching ROM, advanced through the title/save-slot flow and reached gameplay. The resulting `Game.log` contains normal SDL, ANGLE, border, boot and cheat initialization and no static fallback/interpreter error. The process remained alive in gameplay after this check.
+- The user has independently confirmed that gameplay continues beyond the first level, Tree and Pumpkin levels run, and save states save and load successfully. An existing-save import was not tested because the referenced save folder was unavailable.
+- The documented Python unit/integration suite could not be rerun in this session because `py -3` reports no installed Python runtime; the workspace's Windows Store `python.exe` alias is inaccessible. Do not claim the full suite passed.
+- The user-referenced `P:\Retroarch Saves\saves` folder was unavailable in this session, so no existing save was tested. Do not copy, alter, or upload user saves.
 
 ## v2.4.3 Witch-boss follow-up
 
 - The newly attached Windows `Game.log` ended at strict-static fallback `002:5398` after the Witch boss. The local matching ROM has opcode `C9` (`RET`) at bank 2/address `0x5398`, so it is an instruction-boundary entry seed.
-- Added `0x02:0x5398` to the SML2 manifest. Also made the prior one-off seeds `0x29:0x6642` and `0x0F:0x682D` permanent in the build manifest so clean regeneration covers all six observed targets.
+- Added `0x02:0x5398` to the SML2 manifest. Also made the prior one-off seeds `0x29:0x6642` and `0x0F:0x682D` permanent in both local and public build manifests so clean regeneration covers all six observed targets.
 - Regenerated from the local ROM in ignored local output and rebuilt the Windows executable. `check_static_dispatch.py` passed all six exact bank/address cases. The Python static-dispatch suite passed all five tests; its optional generator integration test passed when `GBRECOMP_TEST_BINARY` was set to the matching local generator.
 - The isolated portable package hash matches the rebuilt `SML2_DX.exe`; `Launch.exe --check` passed with a locally supplied matching ROM. The package scan found no ROM or save files.
 - A fresh packaged launch created a boot log through CGB initialization but did not remain open for interactive gameplay. The Witch-boss path and the Android build/device were therefore not verified in this follow-up. Do not mark the new post-boss report fixed or publish a release until that gameplay path is confirmed.
+
