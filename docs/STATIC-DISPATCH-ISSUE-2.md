@@ -37,3 +37,12 @@ The optional integration regression compiles an original synthetic test image wi
 The prior `dispatch_misses` path resolved against the branch folder and omitted the full SML2 DX manifest. The corrected local regeneration points to the existing complete manifest. Exact native dispatch cases were verified for `001:4672`, `002:4000`, `00F:682D`, `00F:6B8B`, and `029:6642`. The fresh `SML2_DX.exe` SHA-256 is `FC5E18A17975FAF295127EC0F887AFA94B8E19AB9F6FB112C4AAE5445EB2E16C`.
 
 The packaged candidate launched with the user's matching local ROM and reached gameplay. User testing confirms continued play after the first level, Tree and Pumpkin gameplay, and successful save-state save/load. A clean ROM-free package was prepared with no `.gb`, `.gbc`, `.sav`, `.srm`, `.state`, or `Game.log` files and with the local `rom.cfg` omitted. No ROM or save data was uploaded. Existing-save import remains unverified because the referenced save folder was unavailable.
+
+
+## v2.4.3 Witch-boss follow-up
+
+- The newly attached Windows `Game.log` ended at strict-static fallback `002:5398` after the Witch boss. The local matching ROM has opcode `C9` (`RET`) at bank 2/address `0x5398`, so it is an instruction-boundary entry seed.
+- Added `0x02:0x5398` to the SML2 manifest. Also made the prior one-off seeds `0x29:0x6642` and `0x0F:0x682D` permanent in the build manifest so clean regeneration covers all six observed targets.
+- Regenerated from the local ROM in ignored local output and rebuilt the Windows executable. `check_static_dispatch.py` passed all six exact bank/address cases. The Python static-dispatch suite passed all five tests; its optional generator integration test passed when `GBRECOMP_TEST_BINARY` was set to the matching local generator.
+- The isolated portable package hash matches the rebuilt `SML2_DX.exe`; `Launch.exe --check` passed with a locally supplied matching ROM. The package scan found no ROM or save files.
+- A fresh packaged launch created a boot log through CGB initialization but did not remain open for interactive gameplay. The Witch-boss path and the Android build/device were therefore not verified in this follow-up. Do not mark the new post-boss report fixed or publish a release until that gameplay path is confirmed.
