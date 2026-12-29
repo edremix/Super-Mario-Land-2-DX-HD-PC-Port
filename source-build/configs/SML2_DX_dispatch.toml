@@ -4682,3 +4682,21 @@ addr = 0x5D62
 hits = 103971
 
 
+
+# Runtime-confirmed strict-static fallback seed.
+[[miss]]
+bank = 41
+addr = 0x6642
+hits = 2
+
+# Runtime-confirmed strict-static fallback seed.
+[[miss]]
+bank = 15
+addr = 0x682D
+hits = 1
+
+# Runtime-confirmed strict-static fallback seed.
+[[miss]]
+bank = 2
+addr = 0x5398
+hits = 1
