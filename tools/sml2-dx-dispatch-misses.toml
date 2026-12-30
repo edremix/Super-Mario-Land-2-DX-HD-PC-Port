@@ -1,0 +1,42 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
+# Dispatch target reported twice in issue #2 on Windows v2.4.2.
+# Merge this seed with the existing per-game dispatch-miss manifest, or add
+# --add-entry-point 0x29:6642 to the existing SML2_DX regeneration command.
+# This records an observed dispatch attempt, not a confirmed gameplay fix.
+[[miss]]
+bank = 41  # hexadecimal 0x29 in Game.log
+addr = 0x6642
+hits = 2
+
+# Follow-up fallback reported by the Windows portable build while entering
+# gameplay. The 00F bank is hexadecimal 0x0F; this is reached through JP HL.
+[[miss]]
+bank = 15
+addr = 0x682D
+hits = 1
+
+# Follow-up fallback after the 0x0F:0x682D return was dispatched natively.
+[[miss]]
+bank = 1
+addr = 0x4672
+hits = 1
+
+# Follow-up fallback reached by the fixed-bank startup trampoline.
+[[miss]]
+bank = 2
+addr = 0x4000
+hits = 1
+
+# Runtime fallback after selecting a save slot in the Windows portable build.
+# 00F is bank 15 decimal; the local DX ROM starts this entry with CALL 0x49B5.
+[[miss]]
+bank = 15
+addr = 0x6B8B
+hits = 22
+
+
+# Runtime fallback after the Witch boss reported in v2.4.3.
+[[miss]]
+bank = 2
+addr = 0x5398
+hits = 1
